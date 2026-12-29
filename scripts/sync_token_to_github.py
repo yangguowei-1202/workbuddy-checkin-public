@@ -85,7 +85,13 @@ EKEY_HINT = (
 
 def find_auth_file():
     home = os.path.expanduser("~")
-    cands = list(AUTH_CANDIDATES_WIN)
+    # 当前版客户端的活跃登录态在 ~/.workbuddy/auth/，会随刷新持续更新；
+    # 旧版 CodeBuddyExtension 目录里可能残留已登出/已吊销的旧登录态，故优先读新路径。
+    cands = [
+        os.path.join(home, ".workbuddy", "auth", "workbuddy-desktop.info"),
+        os.path.join(home, ".workbuddy", "auth", "workbuddy-desktop-ai.info"),
+    ]
+    cands += list(AUTH_CANDIDATES_WIN)
     if sys.platform == "darwin":
         cands.append(os.path.join(home, "Library", "Application Support", "CodeBuddyExtension", "Data", "Public", "auth", "workbuddy-desktop.info"))
     else:
